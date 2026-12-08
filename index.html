@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HỒ SƠ VẬT LÝ 11: ĐIỀU TRA NGỤY BIỆN & CHÂN LÝ THỰC NGHIỆM — CHƯƠNG ĐIỆN TRƯỜNG</title>
+  <meta name="description"
+    content="Trò chơi học tập kết hợp mô phỏng Điện trường & Tĩnh điện HTML5 Canvas 60 FPS, đối chất Socratic và Trợ lý Tri thức RAG Giàn giáo nhằm phát triển năng lực tư duy phản biện của học sinh lớp 11 THPT (GDPT 2018).">
+  <meta name="theme-color" content="#FBFBF9">
+
+  <!-- Áp dụng nền đã lưu trước khi CSS tải để tránh nháy trắng -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('physics-detective-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) { /* localStorage có thể bị chặn */ }
+    })();
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap"
+    rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css?v=20261208_e11">
+
+  <!-- KaTeX for high-precision mathematical formula rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+</head>
+
+<body>
+
+  <!-- ==================== STUDENT / USER GAME VIEW ==================== -->
+  <div id="studentGameView">
+
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+          <h1>HỒ SƠ VẬT LÝ 11: ĐIỀU TRA CHÂN LÝ ĐIỆN TRƯỜNG</h1>
+          <p>Phát triển Năng lực Tư duy Phản biện • Chương Điện Trường (Vật lý 11 – GDPT 2018)</p>
+        </div>
+      </div>
+
+      <div class="header-status">
+        <div class="stat-chip" id="studentProfileChip" style="cursor:pointer;" onclick="window.investigationEngine.openProfileModal()" title="Bấm để cập nhật Họ tên, Lớp, Trường">
+          <span id="studentProfileLabel">👤 Thí sinh:</span>
+          <strong id="studentDisplay" style="color:var(--cyan)">Chưa đăng ký</strong>
+        </div>
+        <div class="stat-chip">
+          <span>🏆 Điểm Phản Biện:</span>
+          <strong id="scoreDisplay">0</strong>
+        </div>
+        <div class="stat-chip">
+          <span>🎖️ Cấp bậc:</span>
+          <strong id="rankDisplay" style="color:var(--green)">Tập sự</strong>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-rag" id="btnOpenRAG" type="button" onclick="window.openRAGAssistant()" title="Trợ lý Tri thức Giàn giáo RAG (SGK Vật lý 11 - Không lộ đáp án)">
+          🧠 Trợ Lý RAG
+        </button>
+        <button class="btn" id="btnOpenGuide" type="button" onclick="window.openPedagogyGuide()" title="Thử thách Lồng Faraday 30 giây & Hướng dẫn 5 bước">
+          📖 Hướng Dẫn
+        </button>
+        <a href="?mode=admin" class="btn" id="btnNavAdmin" title="Khu vực dành cho Giáo viên / Quản trị viên (Cần mã PIN 10112026)">
+          🔐 Giáo Viên
+        </a>
+        <button class="btn" id="btnToggleTheme" type="button" aria-pressed="false"
+          aria-label="Chế độ nền sáng. Bấm để chuyển sang nền tối." title="Chuyển sang nền tối">
+          <span id="themeBtnIcon" aria-hidden="true">☀️</span>
+          <span id="themeBtnLabel">Sáng</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== CASE SELECTOR BAR ==================== -->
+    <div class="case-bar-wrapper" id="caseSelectorWrapper">
+      <button type="button" class="case-scroll-circle left hidden" id="btnCaseScrollLeft" aria-label="Kéo về các vụ án trước" title="Kéo về các vụ án trước">
+        <svg class="scroll-arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="case-bar" id="caseSelectorBar">
+        <!-- Populated by app.js -->
+      </div>
+      <button type="button" class="case-scroll-circle right" id="btnCaseScrollRight" aria-label="Kéo ra các vụ án sau" title="Kéo ra các vụ án sau">
+        <svg class="scroll-arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="main-layout">
+
+      <!-- Left Column: Investigation Dossier & Critical Thinking Engine -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i>🕵️</i>
+            <span>BẢNG ĐIỀU TRA TƯ DUY PHẢN BIỆN (INVESTIGATION DOSSIER)</span>
+          </div>
+        </div>
+        <div class="panel-body" id="investigationContent">
+          <!-- Rendered dynamically by investigation-engine.js -->
+        </div>
+      </section>
+
+      <!-- Right Column: Interactive Electric Field & Electrostatics Sandbox 60 FPS -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i>🔬</i>
+            <span>PHÒNG THÍ NGHIỆM ĐIỆN TRƯỜNG &amp; TĨNH ĐIỆN ẢO</span>
+          </div>
+          <div class="canvas-controls-overlay" style="position:static;">
+            <span class="hud-badge" id="canvasInteractionBadge" style="color:var(--green)">● 60 FPS • KÉO THẢ TRỰC QUAN</span>
+          </div>
+        </div>
+
+        <div class="panel-body sim-container">
+          <!-- Canvas Screen (Supports Direct Pointer Dragging) -->
+          <div class="canvas-wrapper">
+            <canvas id="physicsCanvas" width="700" height="380"></canvas>
+          </div>
+
+          <!-- Dynamic 4-Card Sensor Readout Grid (Labels & Units adapt per Case 1-6) -->
+          <div class="sensor-grid" id="dynamicSensorGrid">
+            <div class="sensor-card">
+              <div class="label" id="sensorLabel1">⚡ Lực F₁₂ (A→B)</div>
+              <div class="value" id="sensorVal1">0.00 N</div>
+            </div>
+            <div class="sensor-card">
+              <div class="label" id="sensorLabel2">⚡ Lực F₂₁ (B→A)</div>
+              <div class="value" id="sensorVal2">0.00 N</div>
+            </div>
+            <div class="sensor-card">
+              <div class="label" id="sensorLabel3">⚖️ Tỷ số F₁₂/F₂₁</div>
+              <div class="value" id="sensorVal3" style="color:var(--amber)">1.00</div>
+            </div>
+            <div class="sensor-card">
+              <div class="label" id="sensorLabel4">💧 Hằng số ε</div>
+              <div class="value" id="sensorVal4" style="color:var(--green)">1.00</div>
+            </div>
+          </div>
+
+          <!-- Simulation Toolbar -->
+          <div class="sim-controls-panel">
+            <!-- 6 Standard SGK Dielectric Environments -->
+            <div class="param-slider-row" id="envSelectRow">
+              <label for="envSelect">💧 Môi trường điện môi (ε):</label>
+              <div class="slider-wrap">
+                <select id="envSelect" class="sim-select">
+                  <option value="vacuum">Chân không tuyệt đối — ε = 1.00</option>
+                  <option value="air">Không khí khô tiêu chuẩn — ε = 1.0006</option>
+                  <option value="oil">Dầu biến áp / Dầu hỏa — ε = 2.10</option>
+                  <option value="glass">Thủy tinh cách điện — ε = 5.00</option>
+                  <option value="mica">Tấm điện môi Mica — ε = 6.00</option>
+                  <option value="water">Nước cất tinh khiết (H₂O phân cực) — ε = 81.0</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dynamic Parameters Box (Renders Case-Specific Sliders, Switches & Toggles for Cases 1–6) -->
+            <div id="dynamicParamsBox" class="dynamic-params-box">
+              <!-- Populated dynamically by app.js per case -->
+            </div>
+
+            <div class="param-slider-row" id="speedSelectRow">
+              <label for="speedSelect">⏱️ Tốc độ mô phỏng:</label>
+              <div class="slider-wrap">
+                <select id="speedSelect" class="sim-select">
+                  <option value="0.25">0.25x (Siêu chậm - Phân tích vectơ)</option>
+                  <option value="0.5">0.5x (Chậm)</option>
+                  <option value="1.0" selected>1.0x (Bình thường - 60 FPS)</option>
+                  <option value="1.5">1.5x (Nhanh)</option>
+                  <option value="2.0">2.0x (Rất nhanh)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="sim-button-row">
+              <button class="btn btn-success" id="btnRunSim" style="min-width:140px; justify-content:center;">
+                ▶ Chạy Kiểm Chứng
+              </button>
+              <button class="btn" id="btnResetSim">
+                🔄 Đặt Lại
+              </button>
+              <button class="btn btn-primary" id="btnSpecialAction" style="display:none;"></button>
+            </div>
+            <div class="mobile-orient-tip">📱 Gợi ý: Bạn có thể chạm kéo trực tiếp điện tích / đầu dò M trên màn hình mô phỏng!</div>
+            <button class="btn mobile-only-btn" onclick="window.scrollToInvestigation()" style="width:100%; margin-top:8px; justify-content:center; color:var(--cyan); border-color:var(--cyan); padding:8px 12px; font-weight:600;">
+              📋 Lên Lại Bảng Phá Án &amp; Đối Chất ⬆
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div><!-- ==================== END STUDENT / USER GAME VIEW ==================== -->
+
+  <!-- ==================== ADMIN / TEACHER DASHBOARD VIEW ==================== -->
+  <div id="adminDashboardView" style="display: none;">
+    <header class="app-header admin-header">
+      <div class="brand">
+        <div class="brand-icon" style="background:rgba(31,78,90,0.12); border-color:var(--cyan);">🛡️</div>
+        <div class="brand-text">
+          <h1 style="display:flex; align-items:center; gap:8px;">
+            ⚙️ BẢNG ĐIỀU KHIỂN QUẢN TRỊ &amp; NCKH SƯ PHẠM (VẬT LÝ 11)
+            <span style="font-size:0.7rem; padding:2px 8px; border-radius:12px; background:rgba(45,74,62,0.15); color:var(--green); border:1px solid var(--green);">PIN: 10112026</span>
+          </h1>
+          <p>Đánh Giá Năng Lực Tư Duy Phản Biện Facione (T1–T4) • Chương Điện Trường (GDPT 2018) &amp; Xuất Dữ Liệu SPSS 26.0</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="window.switchToStudentView()" title="Quay lại giao diện trò chơi học sinh">
+          🔙 Giao Diện Học Sinh
+        </button>
+        <button class="btn btn-danger" onclick="window.logoutAdmin()" title="Đăng xuất khỏi phiên quản trị" style="border-color:var(--crimson); color:var(--crimson);">
+          🚪 Đăng Xuất
+        </button>
+        <button class="btn" id="btnToggleThemeAdmin" type="button" aria-pressed="false"
+          aria-label="Chế độ nền sáng. Bấm để chuyển sang nền tối." title="Chuyển sang nền tối">
+          <span id="themeBtnIconAdmin" aria-hidden="true">☀️</span>
+          <span id="themeBtnLabelAdmin">Sáng</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-content" style="max-width: 1320px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 24px;">
+
+      <!-- Top Metric Cards -->
+      <div class="admin-summary-grid">
+        <div class="admin-stat-card">
+          <div class="stat-card-label">👤 Thí Sinh Đang Làm Bài</div>
+          <div class="stat-card-value" id="adminStudentName">Đang tải...</div>
+          <div class="stat-card-sub">
+            Lớp: <span id="adminStudentClass">-</span> • Trường: <span id="adminStudentSchool">-</span>
+          </div>
+        </div>
+
+        <div class="admin-stat-card">
+          <div class="stat-card-label">🏆 Điểm Tư Duy Phản Biện</div>
+          <div class="stat-card-value" id="adminStudentScore" style="color:var(--cyan)">0 điểm</div>
+          <div class="stat-card-sub">Tiến độ: <span id="adminCasesSolved">0 / 6 vụ án</span></div>
+        </div>
+
+        <div class="admin-stat-card">
+          <div class="stat-card-label">📊 Cỡ Mẫu Thực Nghiệm Đã Thu</div>
+          <div class="stat-card-value" id="adminLiveRecordCount" style="color:var(--green)">N = 0 bài nộp</div>
+          <div class="stat-card-sub" id="adminLiveRecordSub">Tự động cập nhật từ dữ liệu học sinh thực tế</div>
+        </div>
+
+        <div class="admin-stat-card">
+          <div class="stat-card-label">🛡️ Chuẩn Chấm Rubric &amp; Chống Bấm Mò</div>
+          <div class="stat-card-value" style="color:var(--green); font-size:1.05rem; display:flex; align-items:center; gap:6px;">
+            <span>✅</span> Khóa Kiểm Chứng Thực Nghiệm
+          </div>
+          <div class="stat-card-sub">Ghi log biến kiểm soát &amp; thời gian quan sát</div>
+        </div>
+      </div>
+
+      <!-- Main Analytics Grid -->
+      <div class="analytics-grid">
+        <!-- Radar Chart Facione + Transparent Rubric Formula -->
+        <div class="radar-wrapper" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; align-items:center;">
+          <h4 style="color:var(--text-main); font-size:0.92rem; margin-bottom:12px; font-weight:600; text-align:center;">
+            🕸️ BIỂU ĐỒ RADAR 4 THÀNH TỐ TƯ DUY PHẢN BIỆN (FACIONE &amp; ENNIS)
+          </h4>
+          <canvas id="radarCanvas" width="300" height="280"></canvas>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; margin-top:14px; font-size:0.8rem;">
+            <div style="background:var(--bg-alt); padding:8px 12px; border-radius:6px; border:1px solid var(--border-color);">
+              T1 (Phân tích): <strong id="metric_t1" style="color:var(--cyan)">0%</strong>
+            </div>
+            <div style="background:var(--bg-alt); padding:8px 12px; border-radius:6px; border:1px solid var(--border-color);">
+              T2 (Bằng chứng): <strong id="metric_t2" style="color:var(--green)">0%</strong>
+            </div>
+            <div style="background:var(--bg-alt); padding:8px 12px; border-radius:6px; border:1px solid var(--border-color);">
+              T3 (Bác bỏ): <strong id="metric_t3" style="color:var(--crimson)">0%</strong>
+            </div>
+            <div style="background:var(--bg-alt); padding:8px 12px; border-radius:6px; border:1px solid var(--border-color);">
+              T4 (Tự điều chỉnh): <strong id="metric_t4" style="color:var(--amber)">0%</strong>
+            </div>
+          </div>
+
+          <details style="width:100%; margin-top:12px; background:var(--bg-alt); border:1px solid var(--border-color); border-radius:6px; padding:8px 12px; font-size:0.77rem;">
+            <summary style="cursor:pointer; font-weight:700; color:var(--cyan);">📐 Xem Công Thức Rubric Tự Động Hóa (T1–T4 Minh Bạch)</summary>
+            <div style="margin-top:8px; line-height:1.55; color:var(--text-main);">
+              <div>• <strong>T1 (Phân tích lập luận):</strong> 60% độ chính xác Bước 1 (Sự thật/Ý kiến/Giả thuyết) + 40% tỷ lệ khoanh đúng cụm từ bẫy Bước 2 <em>(trừ 15%/câu nếu khoanh bừa vào câu trung tính)</em>.</div>
+              <div>• <strong>T2 (Đánh giá bằng chứng thực nghiệm):</strong> 40% dự đoán POE Bước 3 + 60% số biến kiểm soát độc lập học sinh thực nghiệm trên Canvas &amp; thời gian quan sát kiểm chứng.</div>
+              <div>• <strong>T3 (Suy luận &amp; Bác bỏ Socratic):</strong> Tỷ lệ chọn/viết lập luận phản bác chuẩn xác ngay lượt đầu ở các vòng đối chất Bước 4 với Dr. Sophos.</div>
+              <div>• <strong>T4 (Tự điều chỉnh nhận thức):</strong> Đo hiệu chuẩn độ tự tin nhận thức và sự chuyển hóa từ dự đoán sai ban đầu ở Bước 3 sang tự đính chính mô hình tư duy đúng ở Bước 5.</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Empirical Data Panel: Strict Separation Between Live Collected Data & Reference Demo Framework -->
+        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius); padding:20px; display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <h4 style="color:var(--text-main); font-size:0.92rem; margin:0; font-weight:600;">
+                📊 THỐNG KÊ THỰC NGHIỆM SƯ PHẠM &amp; PHÂN TÍCH SPSS 26.0
+              </h4>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">
+                Tách bạch minh bạch giữa <strong>Dữ liệu thực tế thu thập</strong> và <strong>Khung mẫu tham chiếu NCKH</strong>:
+              </p>
+            </div>
+            <div class="spss-mode-switch" role="tablist" aria-label="Chế độ hiển thị dữ liệu SPSS">
+              <button type="button" class="spss-mode-btn active" id="btnSpssLiveMode" onclick="window.pedagogyAnalytics.setSpssMode('live')">
+                🟢 Dữ Liệu Thực Tế
+              </button>
+              <button type="button" class="spss-mode-btn" id="btnSpssDemoMode" onclick="window.pedagogyAnalytics.setSpssMode('demo')">
+                🧪 Khung Mẫu Demo
+              </button>
+            </div>
+          </div>
+
+          <div id="spssStatsPanelBody" style="flex:1;">
+            <!-- Rendered dynamically by pedagogy-analytics.js (Live vs Demo Framework) -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Critical Thinking Ledger (Includes Lab Manipulation Time & Variables) -->
+      <div id="studentLedgerContainer"></div>
+
+      <!-- Two-Tier Diagnostic Pre-test & Post-test Bank (12 Questions Isomorphic to 6 Electric Field Cases) -->
+      <div id="twoTierDiagnosticContainer"></div>
+
+      <!-- Google Sheets Database Integration Card -->
+      <div class="stat-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius); padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="margin:0; font-size:1.05rem; display:flex; align-items:center; gap:8px; color:var(--green);">
+            <span>📊</span> CSDL Google Sheets (Tự Động Lưu Kết Quả &amp; Log Thực Nghiệm Lớp 11)
+          </h3>
+          <span id="googleSheetsStatusBadge" style="padding:4px 10px; border-radius:12px; font-size:0.75rem; font-weight:700; background:rgba(234,179,8,0.15); color:var(--amber);">
+            ⏳ Chưa cấu hình Webhook URL
+          </span>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
+          Dán đường link Web App của Google Apps Script bên dưới. Mỗi khi học sinh nhấn <strong>"Hoàn thành"</strong>, toàn bộ điểm số, 4 chỉ số Facione (T1–T4), thời gian thực nghiệm Canvas, biến kiểm soát đã thử và chi tiết từng đáp án 6 vụ án Điện trường sẽ tự động đồng bộ về Google Sheets để xuất chạy SPSS 26.0.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="url" id="googleSheetsUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                 style="flex:1; min-width:280px; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-strong); padding:8px 14px; border-radius:6px; font-size:0.85rem;">
+          <button class="btn btn-primary" onclick="window.saveGoogleSheetsUrl()" style="white-space:nowrap; padding:8px 16px;">
+            💾 Lưu Cấu Hình
+          </button>
+          <button class="btn" onclick="window.testGoogleSheetsConnection()" style="white-space:nowrap; padding:8px 14px;">
+            🚀 Kiểm Tra Kết Nối
+          </button>
+          <button class="btn" onclick="window.syncAllRecordsToGoogleSheets()" style="white-space:nowrap; padding:8px 14px; border-color:var(--green); color:var(--green);">
+            🔄 Đồng Bộ Tất Cả Lên Sheet
+          </button>
+        </div>
+        <div id="googleSheetsFeedback" style="display:none; margin-top:10px; font-size:0.82rem; font-weight:600;"></div>
+      </div>
+
+      <!-- Admin Actions Toolbar -->
+      <div class="admin-toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:var(--bg-card); border:1px solid var(--border-color); padding:16px 20px; border-radius:var(--radius);">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="window.pedagogyAnalytics.exportDataJSON()">
+            📥 Xuất File SPSS (JSON)
+          </button>
+          <button class="btn" onclick="window.pedagogyAnalytics.exportCSVForSPSS()" style="border-color:var(--green); color:var(--green);">
+            📊 Xuất Bảng CSV Chạy SPSS
+          </button>
+          <button class="btn" onclick="window.pedagogyAnalytics.printReport()">
+            🖨️ In Báo Cáo / Đề 2 Tầng (PDF)
+          </button>
+          <button class="btn" onclick="window.refreshAdminDashboard()">
+            🔄 Làm Mới Dữ Liệu
+          </button>
+        </div>
+        <div>
+          <button class="btn btn-danger" onclick="window.resetStudentData()" style="border-color:var(--crimson); color:var(--crimson);">
+            🗑️ Đặt Lại Bài Làm Hiện Tại
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== ADMIN PIN AUTHENTICATION MODAL ==================== -->
+  <div class="modal-overlay" id="adminPinModal">
+    <div class="modal-content" style="max-width: 440px; border-top: 4px solid var(--crimson);">
+      <div class="modal-header">
+        <h3 style="color:var(--crimson); display:flex; align-items:center; gap:8px;">
+          🔐 XÁC THỰC QUẢN TRỊ VIÊN
+        </h3>
+        <button class="btn" onclick="window.cancelAdminPin()" title="Quay lại giao diện học sinh">✕</button>
+      </div>
+      <div class="modal-body" style="gap:16px;">
+        <div id="adminPinError" style="display:none; padding:10px 14px; background:rgba(239,68,68,0.15); border:1px solid var(--crimson); border-radius:6px; color:var(--crimson); font-size:0.85rem; font-weight:600;"></div>
+
+        <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.5;">
+          Khu vực dành riêng cho <strong>Giáo viên &amp; Hội đồng Nghiên cứu Sư phạm</strong>. Vui lòng nhập mã PIN bảo mật (8 chữ số) để truy cập Bảng điều khiển Quản trị, Đề chẩn đoán 2 tầng &amp; Phân tích SPSS 26.0:
+        </p>
+
+        <div>
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Mã PIN Quản trị viên (*):</label>
+          <div style="position:relative; display:flex; align-items:center;">
+            <input type="password" id="adminPinInput" placeholder="Nhập mã PIN..." maxlength="16" autocomplete="off"
+                   style="width:100%; padding:10px 42px 10px 14px; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-strong); border-radius:6px; font-size:1.1rem; letter-spacing:2px; font-family:var(--font-mono);">
+            <button type="button" id="btnTogglePinVisibility" onclick="window.togglePinVisibility()"
+                    style="position:absolute; right:8px; background:none; border:none; cursor:pointer; font-size:1.1rem; padding:4px;" title="Hiện/ẩn mã PIN">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+          <button class="btn btn-primary" id="btnSubmitAdminPin" onclick="window.submitAdminPin()" style="width:100%; justify-content:center; padding:11px; font-size:0.92rem;">
+            🔓 Xác Nhận &amp; Mở Khóa Quản Trị
+          </button>
+          <button class="btn" onclick="window.cancelAdminPin()" style="width:100%; justify-content:center; padding:9px;">
+            🔙 Quay Lại Giao Diện Học Sinh
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STUDENT REGISTRATION MODAL ==================== -->
+  <div class="modal-overlay" id="studentModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 style="color:var(--cyan); display:flex; align-items:center; gap:8px;">
+          👤 THÔNG TIN HỌC SINH THAM GIA ĐIỀU TRA
+        </h3>
+        <button class="btn" onclick="window.investigationEngine.closeProfileModal()" title="Đóng cửa sổ">✕</button>
+      </div>
+      <div class="modal-body" style="gap:14px;">
+        <div id="studentModalAlert" style="display:none; padding:10px 14px; background:rgba(239,68,68,0.15); border:1px solid var(--crimson); border-radius:6px; color:var(--crimson); font-size:0.85rem; font-weight:600;"></div>
+        <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.5;">
+          Học sinh bắt buộc nhập đầy đủ <strong>Họ tên, Lớp và Trường</strong> trước khi tham gia điều tra 6 vụ án Điện trường (Vật lý 11 – GDPT 2018) để ghi nhận số liệu năng lực phản biện (Facione T1–T4) phục vụ đề tài NCKH:
+        </p>
+        <div>
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Họ và tên học sinh (*):</label>
+          <input type="text" id="studentNameInput" placeholder="Ví dụ: Nguyễn Văn An"
+                 style="width:100%; padding:9px 12px; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-strong); border-radius:6px; font-size:0.9rem;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Lớp học (*):</label>
+          <input type="text" id="studentClassInput" placeholder="Ví dụ: 11A1"
+                 style="width:100%; padding:9px 12px; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-strong); border-radius:6px; font-size:0.9rem;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Trường THPT (*):</label>
+          <input type="text" id="studentSchoolInput" placeholder="Ví dụ: THPT Chuyên Quốc Học"
+                 style="width:100%; padding:9px 12px; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-strong); border-radius:6px; font-size:0.9rem;">
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted); background:var(--bg-alt); padding:8px 12px; border-radius:6px; border-left:3px solid var(--amber);">
+          💡 <strong>Lưu ý làm mới:</strong> Nếu bạn đổi Họ tên sang bạn khác hoặc bấm nút <em>"Làm Mới Từ Đầu"</em>, toàn bộ điểm số và bài làm sẽ được làm mới để bắt đầu lượt thi mới.
+        </div>
+        <div style="display:flex; gap:10px; margin-top:4px;">
+          <button class="btn btn-primary" onclick="window.investigationEngine.saveProfile()" style="flex:1; justify-content:center; padding:10px;">
+            💾 Lưu Thông Tin &amp; Bắt Đầu
+          </button>
+          <button class="btn" onclick="window.investigationEngine.saveProfile(true)" style="padding:10px; color:var(--amber); border-color:var(--amber);" title="Xóa toàn bộ bài làm cũ để bắt đầu lượt thi từ đầu">
+            🔄 Làm Mới Từ Đầu
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GRAND COMPLETION MODAL ==================== -->
+  <div class="modal-overlay" id="completionModal">
+    <div class="modal-content" style="max-width: 760px; max-height: 90vh; overflow-y:auto;">
+      <div class="modal-header" style="background:linear-gradient(135deg, rgba(34,197,94,0.15), rgba(56,189,248,0.15)); border-bottom:2px solid var(--green);">
+        <h3 style="color:var(--green); display:flex; align-items:center; gap:8px; font-size:1.15rem; margin:0;">
+          🎉 CHỨNG CHỈ TỔNG KẾT ĐIỀU TRA VIÊN ĐIỆN TRƯỜNG (VẬT LÝ 11)
+        </h3>
+        <button class="btn" onclick="window.investigationEngine.closeCompletionModal()">✕ Đóng</button>
+      </div>
+      <div class="modal-body" style="gap:16px; font-size:0.9rem; line-height:1.6;" id="completionModalBody">
+        <!-- Rendered dynamically by investigation-engine.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ONBOARDING TUTORIAL & PEDAGOGY GUIDE MODAL (FARADAY CAGE) ==================== -->
+  <div class="modal-overlay" id="pedagogyGuideModal">
+    <div class="modal-content" style="max-width: 600px; width: 100%; box-sizing: border-box; overflow-x: hidden;">
+      <div class="modal-header" style="padding: 12px 18px;">
+        <h3 style="color:var(--cyan); display:flex; align-items:center; gap:8px; font-size:1.02rem; margin:0; flex:1; min-width:0; word-break:break-word;">
+          ⚡ THỬ THÁCH KHỞI ĐỘNG 30 GIÂY: SÉT ĐÁNH Ô TÔ &amp; LỒNG FARADAY
+        </h3>
+        <button class="btn" onclick="window.closePedagogyGuide()" style="flex-shrink:0;">✕ Đóng</button>
+      </div>
+
+      <div class="modal-body" style="gap:12px; font-size:0.88rem; line-height:1.55; overflow-x:hidden; box-sizing:border-box; padding:16px 18px;" id="onboardingTutorialBody">
+
+        <!-- Onboarding Challenge Card (Faraday Cage Lightning Strike) -->
+        <div style="background:var(--bg-alt); padding:12px 14px; border-radius:8px; border-left:4px solid var(--amber); width:100%; box-sizing:border-box;">
+          <p style="font-size:0.84rem; color:var(--text-main); margin-bottom:8px; line-height:1.45;">
+            <strong>🌩️ Bối cảnh thực tế:</strong> Một chiếc ô tô con đang chạy giữa cánh đồng trống thì bị tia sét cao áp đánh trúng nóc xe! Hãy dùng tư duy Vật lý Điện trường để bắt bẻ lời khuyên nguy hiểm của AI Dr. Sophos:
+          </p>
+
+          <!-- Sophos Attack Bubble -->
+          <div class="narrative-card sophos" style="margin-bottom:10px; background:rgba(239, 68, 68, 0.08); border-color:var(--crimson); padding:10px 12px; box-sizing:border-box; width:100%;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:8px;">
+              <h5 style="color:var(--crimson); margin:0; font-size:0.86rem; word-break:break-word;">🦹‍♂️ Dr. Sophos (AI Ngụy Biện):</h5>
+              <span id="tutorialSophosHp" style="font-size:0.75rem; color:var(--crimson); font-weight:700; white-space:nowrap; flex-shrink:0;">HP: 100/100</span>
+            </div>
+            <p style="font-size:0.9rem; font-style:italic; color:var(--text-main); margin:0; line-height:1.45; word-break:break-word;">
+              "Vỏ ô tô làm bằng kim loại dẫn điện cực tốt, nên khi sét đánh trúng, dòng điện sẽ truyền thẳng vào khoang lái gây nguy hiểm chết người. Cách an toàn nhất là mở cửa chạy ngay ra ngoài đứng dưới đất!"
+            </p>
+          </div>
+
+          <!-- Student Action Prompt -->
+          <p style="font-weight:600; color:var(--cyan); margin-bottom:8px; font-size:0.86rem;">
+            👉 Nhiệm vụ của bạn: Hãy bấm chọn đòn phản biện khoa học chuẩn xác:
+          </p>
+
+          <!-- Action Buttons -->
+          <div id="tutorialActionBox" style="display:flex; flex-direction:column; gap:8px; width:100%; box-sizing:border-box;">
+            <button class="btn" id="btnTutorialBắtBẻ" onclick="window.runTutorialBắtBẻ(true)"
+                    style="width:100%; box-sizing:border-box; white-space:normal; text-align:left; justify-content:flex-start; align-items:flex-start; padding:10px 14px; border-color:var(--green); color:var(--green); background:rgba(34, 197, 94, 0.05); font-size:0.86rem; line-height:1.45; word-break:break-word; overflow-wrap:break-word; display:block;">
+              <span style="display:block; width:100%; white-space:normal; word-break:break-word; line-height:1.45;">💥 <strong>BẮT BẺ NGAY:</strong> SAI! Vỏ kim loại kín của ô tô hoạt động như một <strong>Lồng Faraday</strong>: điện tích chỉ phân bố ở mặt ngoài vỏ xe và dẫn xuống đất, khiến cường độ điện trường bên trong khoang xe bằng 0 (<em>E = 0</em>). Ở yên trong xe đóng kín cửa an toàn hơn nhiều so với chạy ra ngoài!</span>
+            </button>
+            <button class="btn" onclick="window.runTutorialBắtBẻ(false)"
+                    style="width:100%; box-sizing:border-box; white-space:normal; text-align:left; justify-content:flex-start; align-items:flex-start; padding:8px 14px; font-size:0.84rem; color:var(--text-muted); line-height:1.4; word-break:break-word; overflow-wrap:break-word; display:block;">
+              <span style="display:block; width:100%; white-space:normal; word-break:break-word; line-height:1.4;">🤐 <strong>ĐỒNG Ý:</strong> Đúng rồi, kim loại dẫn điện cực tốt nên ngồi trong xe chắc chắn bị sét truyền vào người, phải mở cửa chạy ra ngoài ngay!</span>
+            </button>
+          </div>
+
+          <!-- Success / Reward Banner (Hidden initially) -->
+          <div id="tutorialRewardBox" style="display:none; margin-top:10px; background:rgba(34, 197, 94, 0.12); border:1px solid var(--green); border-radius:8px; padding:10px 12px; box-sizing:border-box; width:100%;">
+            <div style="display:flex; align-items:center; gap:8px; color:var(--green); font-weight:700; font-size:0.92rem; word-break:break-word;">
+              <span>🎉</span> BẮT BẺ THÀNH CÔNG! (+50 ĐIỂM KHỞI ĐỘNG TƯ DUY PHẢN BIỆN)
+            </div>
+            <p style="font-size:0.83rem; color:var(--text-main); margin:4px 0 0 0; line-height:1.45; word-break:break-word;">
+              ✨ <strong>Bạn đã nắm trọn vòng lặp 4 thao tác cốt lõi:</strong> Đọc ngụy biện của Dr. Sophos ➜ Dùng <strong>Bút Dạ Quang</strong> khoanh cụm từ bẫy ➜ Kéo thả <strong>Kiểm chứng thực nghiệm 60 FPS</strong> ➜ Tung đòn <strong>Đối chất Socratic</strong>!
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; flex-wrap:wrap; gap:8px; width:100%; box-sizing:border-box;">
+          <button class="btn" onclick="window.toggleGuideDetail()" id="btnToggleGuideDetail" style="font-size:0.8rem; padding:6px 12px; color:var(--text-muted); white-space:normal;">
+            📋 Xem 5 bước điều tra chi tiết ▼
+          </button>
+          <button class="btn btn-primary" id="btnStartGameFromTutorial" onclick="window.closePedagogyGuide()" style="padding:10px 20px; font-weight:600; white-space:normal; text-align:center;">
+            Bắt Đầu Phá Án Vụ 1 Ngay ➜
+          </button>
+        </div>
+
+        <!-- Collapsible 5-step reference detail (Hidden by default) -->
+        <div id="guideStepsDetail" style="display:none; margin-top:8px; border-top:1px dashed var(--border-color); padding-top:10px;">
+          <h5 style="color:var(--text-main); margin-bottom:6px; font-size:0.85rem;">⚡ 5 BƯỚC ĐIỀU TRA CHƯƠNG ĐIỆN TRƯỜNG (VẬT LÝ 11 – GDPT 2018):</h5>
+          <div style="display:flex; flex-direction:column; gap:6px; font-size:0.8rem; color:var(--text-muted);">
+            <div><strong>Bước 1 (T1 – Phân tích):</strong> Phân biệt rạch ròi <em>Sự thật đo đạc</em>, <em>Ý kiến cảm tính</em> và <em>Giả thuyết khoa học</em>.</div>
+            <div><strong>Bước 2 (T1 – Bút Dạ Quang):</strong> Chạm khoanh đúng các cụm từ chứa bẫy ngụy biện của Dr. Sophos (tránh khoanh bừa toàn đoạn!).</div>
+            <div><strong>Bước 3 (T2 – Thực nghiệm 60 FPS):</strong> Dự đoán POE, chọn độ tự tin và <strong>trực tiếp thay đổi biến kiểm soát / kéo thả trên Canvas</strong> để mở khóa sang Bước 4.</div>
+            <div><strong>Bước 4 (T3 – Đối chất Socratic):</strong> Kết hợp số liệu cảm biến E, F, U, W và định luật vật lý để phản bác Dr. Sophos (có Trợ lý RAG gợi mở công thức, không lộ đáp án).</div>
+            <div><strong>Bước 5 (T4 – Tự điều chỉnh):</strong> Phán quyết khoa học, tự đối chiếu &amp; đính chính dự đoán ban đầu để hoàn thiện hồ sơ Facione T1–T4.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Floating RAG Assistant Action Button -->
+  <button class="floating-rag-btn" id="floatingRagBtn" onclick="window.openRAGAssistant()" title="Trợ lý Tri thức Giàn giáo SGK Vật lý 11 (Công thức & Câu hỏi gợi mở)">
+    🧠 RAG Giàn Giáo
+  </button>
+
+  <!-- Floating Mobile Quick-Jump Pill (Only visible on small screens) -->
+  <button class="mobile-jump-pill" id="mobileJumpPill" onclick="window.toggleMobileView()" aria-label="Chuyển nhanh giữa Bảng Phá Án và Mô Phỏng">
+    🔬 Xem Mô Phỏng
+  </button>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="js/audio-fx.js?v=20261208_e11"></script>
+  <script src="js/physics-engine.js?v=20261208_e11"></script>
+  <script src="js/vector-renderer.js?v=20261208_e11"></script>
+  <script src="js/cases-data.js?v=20261208_e11"></script>
+  <script src="js/rag-engine.js?v=20261208_e11"></script>
+  <script src="js/investigation-engine.js?v=20261208_e11"></script>
+  <script src="js/pedagogy-analytics.js?v=20261208_e11"></script>
+  <script src="js/app.js?v=20261208_e11"></script>
+</body>
+
+</html>

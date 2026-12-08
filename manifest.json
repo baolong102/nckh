@@ -1,0 +1,16 @@
+{
+  "name": "Hồ Sơ Vật Lý 11: Điều Tra Chân Lý Điện Trường",
+  "short_name": "PhysicsDetective11",
+  "description": "Trò chơi học tập mô phỏng Điện trường 60 FPS, đối chất Socratic và RAG Giàn giáo phát triển năng lực tư duy phản biện Vật lý 11 (GDPT 2018)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FBFBF9",
+  "theme_color": "#FBFBF9",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "physics-detective-dien-truong-11",
+  "version": "2.0.0",
+  "description": "Physics Detective Grade 11 - Electric Field 60 FPS Simulation, Socratic Critical Thinking & Scaffolding RAG Arena (GDPT 2018)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "ISC"
+}
